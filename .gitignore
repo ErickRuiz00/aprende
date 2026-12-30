@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+
+# Construcción y pruebas
+dist/
+coverage/
+*.tsbuildinfo
+*.class
+
+# Variables de entorno y claves (nunca se suben)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Cloudflare Workers
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+
+# Registros
+*.log
+
+# Editor, sistema y configuración personal
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
