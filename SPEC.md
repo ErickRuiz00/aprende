@@ -17,8 +17,8 @@ Cada afirmación lleva una etiqueta de origen. **No implementes nada con etiquet
 
 Archivos de apoyo en `docs/` (léelos antes de implementar la parte que corresponda):
 
-- `docs/requerimientos.md`: 36 RF y 17 RNF `[TT1]`, texto íntegro.
-- `docs/reglas-de-negocio.md`: RN-01 a RN-32 `[TT1]`, texto íntegro.
+- `docs/requerimientos.md`: 38 RF y 17 RNF `[TT1]`, texto íntegro.
+- `docs/reglas-de-negocio.md`: RN-01 a RN-31 `[TT1]`, texto íntegro.
 - `docs/diagramas/`: casos de uso (Figs. 10–13), C4 (Figs. 14–17), clases (Figs. 18–20) y modelo relacional (Figs. 21–22) en SVG. Son la fuente de verdad del modelo de datos.
 - `docs/historial-decisiones-TT1.md`: bitácora de decisiones de TT1 (tecnologías, API, DDI, UI).
 - `docs/proceso-validacion-edgardo.md`: las ocho fases de validación propuestas por el director.
@@ -26,7 +26,7 @@ Archivos de apoyo en `docs/` (léelos antes de implementar la parte que correspo
 - `docs/referencias/ddi-guia-borrador-v4.md`: guía borrador de la DDI Alliance para documentar preguntas y cuestionarios.
 - `docs/glosario.md`.
 
-**Lo que NO está en este paquete:** las 31 historias de usuario, los endpoints exactos (30 en el servicio de instrumentos y 8 en el de respuestas, según el diseño de TT1) y los criterios de aceptación de cada historia. Existen en el documento de TT1 del usuario. Si los necesitas, pídeselos. Los mockups sí están, en `docs/mockups/` (falta el archivo de IU10).
+**Agregado el 30/12/2026:** las 31 historias con sus criterios de aceptación (`docs/historias-de-usuario.md`), los endpoints de TT1 (`docs/endpoints.md`) y los mockups (`docs/mockups/`; falta el archivo de IU10).
 
 ## 1. Objetivo
 
@@ -40,11 +40,11 @@ Qué es y qué no es:
 ## 2. Principios no negociables
 
 1. **Trazabilidad:** toda acción relevante deja un registro que no se puede editar ni borrar (ver F5).
-2. **Inmutabilidad:** una versión publicada y una respuesta enviada nunca cambian (RNF-08, RN-23, RN-31).
+2. **Inmutabilidad:** una versión publicada y una respuesta enviada nunca cambian (RNF-08, RN-23, RN-30).
 3. **Simplicidad:** prefiere la solución simple. El usuario rechazó diseños que le parecieron demasiado complejos (por ejemplo, redujo la API a lo esencial y dejó el formato de errores por defecto de NestJS).
-4. **Costo cero:** solo tecnologías y planes gratuitos (RNF-18).
-5. **Arquitectura limpia:** las reglas de negocio no dependen de la base de datos, el framework ni la interfaz, y se prueban sin ellos (RNF-16). Las cuentas están desacopladas (RNF-17).
-6. **Participante anónimo y sin cuenta**, con verificación antibot (RF-29 y RF-30 en `docs/requerimientos.md`).
+4. **Costo cero:** solo tecnologías y planes gratuitos (RNF-17).
+5. **Arquitectura limpia:** las reglas de negocio no dependen de la base de datos, el framework ni la interfaz, y se prueban sin ellos (RNF-15). Las cuentas están desacopladas (RNF-16).
+6. **Participante anónimo y sin cuenta**, con verificación antibot (RF-31 y RF-32 en `docs/requerimientos.md`).
 7. **No hagas cambios no pedidos.** Pregunta antes de ampliar alcance.
 
 ## 3. Alcance
@@ -53,10 +53,10 @@ Qué es y qué no es:
 
 - Cuentas de investigador con verificación de correo, recuperación y cambio de contraseña (RF-01 a RF-06).
 - Instrumentos con tres tipos de pregunta: opción múltiple, por rangos y abierta (RF-07 a RF-17).
-- Revisión colaborativa por rondas con revisores designados, plazo, comentarios y regla de aprobación (RF-18 a RF-24, RN-10 a RN-21).
-- Publicación con versión inmutable, enlace y QR (generado en la PWA), detener, reactivar y fecha límite de recolección (RF-25 a RF-28).
-- Participante sin cuenta, antibot, respuesta y confirmación; respuestas inmutables; consulta del dueño; exportación CSV (RF-29 a RF-35).
-- Exportación del instrumento publicado en XML DDI-Lifecycle (RF-36).
+- Revisión colaborativa por rondas con revisores designados, plazo, comentarios y regla de aprobación (RF-18 a RF-26, RN-10 a RN-21).
+- Publicación con versión inmutable, enlace y QR (generado en la PWA), detener, reactivar y fecha límite de recolección (RF-27 a RF-30).
+- Participante sin cuenta, antibot, respuesta y confirmación; respuestas inmutables; consulta del dueño; exportación CSV (RF-31 a RF-37).
+- Exportación del instrumento publicado en XML DDI-Lifecycle (RF-38).
 
 ### 3.2 Nuevo alcance educativo `[NUEVO]`
 
@@ -93,12 +93,12 @@ El director propuso un proceso de validación en ocho fases (`docs/proceso-valid
 |---|---|
 | Estilo de API | REST, JSON, prefijo `/api` **sin versión** en la ruta, UUID como identificadores, fechas ISO 8601 en UTC, documentación OpenAPI, CORS solo para el origen de la PWA |
 | Errores | Formato por defecto de NestJS (`statusCode`, `message`, `error`); mensajes de validación en español definidos en los DTO |
-| Sesión | Token firmado con **RS256**, vida de **4 horas**, sin refresco, claims `sub`, `iat`, `exp`; cabecera `Authorization: Bearer`; guardado en el navegador (`localStorage` o `sessionStorage`, se decide al implementar); cierre de sesión solo en el cliente |
+| Sesión | Token firmado con **RS256**, vida de **4 horas**, sin refresco, claims `sub`, `iat`, `exp`; cabecera `Authorization: Bearer`; guardado en `localStorage` (decidido en E1: los enlaces de los correos abren pestañas nuevas); cierre de sesión solo en el cliente |
 | Entre servicios | Clave de API en la cabecera `X-API-Key` (variable de entorno en ambos servicios), solo en rutas internas, nunca desde el navegador |
 | Publicación | El servicio de instrumentos envía la copia con `PUT /api/interno/versiones/{versionId}`: idempotente (201 al crear, 200 si es igual, 409 si existe distinta). **El instrumento pasa a Publicado solo cuando el servicio de respuestas confirma.** |
 | Dónde vive qué | DDI se exporta en instrumentos; CSV en respuestas; el estado de la recolección vive en respuestas |
 | Cuentas | NestJS + base Neon propia. Regla del primer mes: si RF-01 a RF-06 no están listos y probados en el primer mes, pasar a Supabase Auth |
-| Contraseñas | 8 caracteres, una mayúscula, una minúscula y un número, con confirmación; solo se guarda el hash (RNF-05). El algoritmo no está definido: `[SUPUESTO]` usa argon2id o bcrypt y avisa al usuario |
+| Contraseñas | 8 caracteres, una mayúscula, una minúscula y un número, con confirmación; solo se guarda el hash (RNF-05). Algoritmo: argon2id |
 | Participantes | Sin cuenta, anónimos; no se asocian datos que los identifiquen a la respuesta |
 | Valor de opciones | El valor numérico de cada opción lo define el investigador: entero, obligatorio y único por pregunta |
 | Envío de respuestas | Lista de valores con `preguntaId` y exactamente uno de `opcionId`, `rangoId` o `texto` |
@@ -106,7 +106,7 @@ El director propuso un proceso de validación en ocho fases (`docs/proceso-valid
 
 ### 4.3 Estructura de código sugerida `[SUPUESTO]`
 
-Monorepo con `apps/web`, `apps/instrumentos`, `apps/respuestas` y, solo si hace falta, `packages/` para tipos compartidos de contrato. En cada servicio, capas `dominio/` (entidades y reglas puras), `aplicacion/` (casos de uso), `infraestructura/` (base, correo, antibot) e `interfaces/` (controladores y DTO). El dominio no importa nada de NestJS ni de la base. El usuario decidió **no** fijar la estructura de código en el documento; es libertad de implementación, pero respeta RNF-16.
+Monorepo con `apps/web`, `apps/instrumentos`, `apps/respuestas` y, solo si hace falta, `packages/` para tipos compartidos de contrato. En cada servicio, capas `dominio/` (entidades y reglas puras), `aplicacion/` (casos de uso), `infraestructura/` (base, correo, antibot) e `interfaces/` (controladores y DTO). El dominio no importa nada de NestJS ni de la base. El usuario decidió **no** fijar la estructura de código en el documento; es libertad de implementación, pero respeta RNF-15.
 
 ## 5. Modelo de datos
 
@@ -134,7 +134,7 @@ La fuente de verdad son los diagramas de `docs/diagramas/` (Figs. 18–22). Resu
 
 ## 6. Reglas de negocio
 
-Las reglas vigentes `[TT1]` están **íntegras** en `docs/reglas-de-negocio.md` (RN-01 a RN-32). Son la fuente de verdad. Las que más condicionan el diseño:
+Las reglas vigentes `[TT1]` están **íntegras** en `docs/reglas-de-negocio.md` (RN-01 a RN-31). Son la fuente de verdad. Las que más condicionan el diseño:
 
 - Cuatro estados; solo el dueño edita y solo en Borrador (RN-04, RN-05, RF-14).
 - Mínimo 3 revisores y plazo de revisión de 7 días por defecto (RN-10).
@@ -143,7 +143,7 @@ Las reglas vigentes `[TT1]` están **íntegras** en `docs/reglas-de-negocio.md` 
 - Cada revisión abre una ronda; los comentarios se conservan por ronda con autor y fecha (RN-14). Un revisor puede cambiar su decisión una sola vez por ronda (RN-19).
 - Publicar genera versión inmutable, enlace y QR únicos (RN-22). Modificar un publicado exige crear uno nuevo a partir de él (RN-23).
 - Recolección: fecha límite obligatoria a lo más 30 días después de publicar, reactivable 120 h tras detenerla (RN-24 a RN-26).
-- Respuestas: se aceptan solo con el instrumento publicado y activo; antibot al ingresar; validación de obligatorias; máximo 250 caracteres en abiertas en cliente **y** servidor; inmutables; sin límite de una respuesta por participante (RN-28 a RN-31). Solo el dueño las consulta y exporta (RN-32).
+- Respuestas: se aceptan solo con el instrumento publicado y activo; antibot al ingresar; validación de obligatorias; máximo 250 caracteres en abiertas en cliente **y** servidor; inmutables; sin límite de una respuesta por participante (RN-27 a RN-30). Solo el dueño las consulta y exporta (RN-31).
 
 ### 6.1 Reglas nuevas `[PROPUESTA]`
 
@@ -216,7 +216,7 @@ Endpoints nuevos `[PROPUESTA]` (servicio de instrumentos; rutas orientativas, si
 
 ### 9.1 Base `[TT1]`
 
-Perfil mínimo de DDI-Lifecycle 3.3 del instrumento **publicado**: preguntas, tipos, opciones o rangos con sus códigos y versión. Los borradores no se exportan. Archivo UTF-8, `application/xml`, descarga. El XML debe ser **válido contra el esquema oficial** (RNF-14); en error (403, 404, 409, 500) no se entrega un archivo inválido. Los rangos llevan sus límites en la descripción de la categoría (propuesta de TT1, mapeo pendiente de confirmar). Esquema oficial: `https://ddialliance.org/Specification/DDI-Lifecycle/3.3/XMLSchema/instance.xsd`.
+Perfil mínimo de DDI-Lifecycle 3.3 del instrumento **publicado**: preguntas, tipos, opciones o rangos con sus códigos y versión. Los borradores no se exportan. Archivo UTF-8, `application/xml`, descarga. El XML debe ser **válido contra el esquema oficial** (RNF-13); en error (403, 404, 409, 500) no se entrega un archivo inválido. Los rangos llevan sus límites en la descripción de la categoría (propuesta de TT1, mapeo pendiente de confirmar). Esquema oficial: `https://ddialliance.org/Specification/DDI-Lifecycle/3.3/XMLSchema/instance.xsd`.
 
 En TT1 se decidió **no** exportar respuestas, comentarios ni historial de revisión. El nuevo alcance puede cambiar esto en la ampliación.
 
@@ -249,11 +249,11 @@ Mapeo propuesto:
 
 ## 10. Requisitos no funcionales y pruebas
 
-Los 17 RNF `[TT1]` están en `docs/requerimientos.md`. Los de mayor impacto: capacidad de referencia (50 investigadores, 500 respuestas por instrumento, 20 participantes simultáneos); 95 % de solicitudes en menos de 5 s; eventos programados con retraso máximo de 15 min (vencimiento del plazo de revisión, cierre por vigencia, fin de la ventana de reactivación); HTTPS; hash de contraseñas; enlaces de un solo uso (24 h verificación, 1 h recuperación); inmutabilidad; confirmación de respuesta solo tras guardarla; XML DDI válido; CSV en UTF-8; PWA instalable en Android 12 o superior; costo cero.
+Los 17 RNF `[TT1]` están en `docs/requerimientos.md`. Los de mayor impacto: capacidad de referencia (50 investigadores, 500 respuestas por instrumento, 20 participantes simultáneos); 85 % de solicitudes en menos de 5 s; eventos programados con retraso máximo de 15 min (vencimiento del plazo de revisión, cierre por vigencia, fin de la ventana de reactivación); HTTPS; hash de contraseñas; enlaces de un solo uso (24 h verificación, 1 h recuperación); inmutabilidad; confirmación de respuesta solo tras guardarla; XML DDI válido; CSV en UTF-8; PWA instalable en Android 12 o superior; costo cero.
 
 Estrategia de pruebas `[SUPUESTO]`:
 
-- Pruebas unitarias del dominio **sin** framework ni base: reglas RN-01 a RN-32 y nuevas (aprobación con redondeo hacia arriba, cuentas por rondas, plazos, reactivación a 120 h).
+- Pruebas unitarias del dominio **sin** framework ni base: reglas RN-01 a RN-31 y nuevas (aprobación con redondeo hacia arriba, cuentas por rondas, plazos, reactivación a 120 h).
 - Pruebas de integración de cada servicio con PostgreSQL real, incluido el contrato interno (idempotencia 201/200/409).
 - Prueba de conformidad: el XML exportado se valida contra el XSD en la integración continua.
 - Pruebas de extremo a extremo del flujo completo: crear, revisar, aprobar, publicar, responder, exportar.
@@ -261,16 +261,16 @@ Estrategia de pruebas `[SUPUESTO]`:
 
 ## 11. Plan por etapas
 
-El alcance base de TT1 ya es grande (36 RF y 17 RNF). **Si el tiempo aprieta, lo nuevo se recorta primero.** Orden de prioridad: base → F5 trazabilidad → F3 y F4 → F1 y F2 → F6 → F7.
+El alcance base de TT1 ya es grande (38 RF y 17 RNF). **Si el tiempo aprieta, lo nuevo se recorta primero.** Orden de prioridad: base → F5 trazabilidad → F3 y F4 → F1 y F2 → F6 → F7.
 
 | Etapa | Contenido | Salida (criterio de «terminado») |
 |---|---|---|
 | E0 Preparación | Repositorio, integración continua, estructura de servicios, variables de entorno de ejemplo, OpenAPI. **Spike DDI de R07** (§9.2). Cuentas de Neon, Render, Brevo y Turnstile | CI en verde; XML de un ítem validado contra el XSD |
 | E1 Cuentas | RF-01 a RF-06, RN-01 a RN-03, correo por Brevo, token RS256. Regla del primer mes | Registro, verificación, sesión y recuperación con pruebas |
 | E2 Instrumentos | RF-07 a RF-17, RN-04 a RN-09 y RN-11; tres tipos de pregunta; **evento y base de F5**; F1 | CRUD con reglas; eventos registrados desde aquí |
-| E3 Revisión | RF-18 a RF-24, RN-10 a RN-21; rondas, plazos, instantánea de ronda; F2, F3 y F4 | Flujo completo de revisión con reloj simulado |
-| E4 Publicación y respuestas | RF-25 a RF-35, RN-22 a RN-32; contrato interno; Turnstile; CSV | Publicar, responder y exportar de punta a punta |
-| E5 DDI | RF-36, RNF-14; ampliación §9.2 | XML válido de instrumentos con ronda |
+| E3 Revisión | RF-18 a RF-26, RN-10 a RN-21; rondas, plazos, instantánea de ronda; F2, F3 y F4 | Flujo completo de revisión con reloj simulado |
+| E4 Publicación y respuestas | RF-27 a RF-37, RN-22 a RN-31; contrato interno; Turnstile; CSV | Publicar, responder y exportar de punta a punta |
+| E5 DDI | RF-38, RNF-13; ampliación §9.2 | XML válido de instrumentos con ronda |
 | E6 Cierre | F6, PWA instalable, pruebas de extremo a extremo, manual de usuario, ajustes de interfaz | Demo completa; documentación |
 
 Interfaz: los mockups (IU01–IU21) con la identidad visual de TT1 están en `docs/mockups/`; falta el archivo de IU10. El nombre de la plataforma **no está definido**: los mockups usan «Plataforma» provisionalmente. «APRENDE» es el nombre del laboratorio o de la propuesta del director; está por confirmar si es el nombre del sistema.
@@ -289,28 +289,28 @@ Interfaz: los mockups (IU01–IU21) con la identidad visual de TT1 están en `do
 | 8 | Identidad de los revisores en la ficha técnica | Pendiente |
 | 9 | Qué se conserva al descartar un instrumento (RN-11 y RN-38) | Pendiente |
 | 10 | ¿Likert con opción múltiple de valores numéricos o tipo nuevo? | Opción múltiple (sin tipo nuevo) |
-| 11 | Algoritmo de hash de contraseñas | argon2id (o bcrypt) |
+| 11 | Algoritmo de hash de contraseñas | **Decidido (30/12/2026):** argon2id |
 | 12 | Nombre de la plataforma | Pendiente |
 | 13 | Trazabilidad entre servicios: `Evento` está solo en instrumentos, pero detener, reactivar, cerrar y exportar CSV ocurren en respuestas | Una tabla de eventos en cada servicio; la PWA une ambas líneas de tiempo |
 | 14 | Revisores en Borrador: RN-12 permite designarlos, pero en la Fig. 21 la designación exige una ronda | Pendiente |
 | 15 | Instrucciones: RF-07 las pide, pero faltan en la Fig. 21 y en IU08 | Agregar el campo |
-| 16 | Institución: opcional en RF-01, obligatoria según la bitácora de IU01 | Pendiente |
+| 16 | Institución: opcional en RF-01, obligatoria según la bitácora de IU01 | **Decidido (30/12/2026):** opcional |
 | 17 | RNF-03 (15 min) con Render dormido | Evaluar los plazos en cada solicitud |
 
 ## 13. Inconsistencias detectadas en los documentos de origen
 
 Aclárralas con el usuario antes de implementar lo que las toque:
 
-1. **RF-11 y RN-09:** RF-11 dice máximo de 50 palabras para la pregunta abierta; RN-09 y RN-30 dicen máximo de 250 caracteres. Prevalece lo implementado en reglas (250 caracteres, cliente y servidor) hasta aclararlo.
+1. **RF-11 y RN-09:** resuelto. El documento entregado dice 250 caracteres en ambos.
 2. **RN-23 y RF-17:** RN-23 habla de «crear una nueva versión a partir de él»; RF-17 y las notas de TT1 dicen que se crea un **nuevo instrumento** a partir de una versión publicada, sin versiones por instrumento.
 3. **RF-08 y RN-11:** descartar «mientras no haya sido publicado» (versión final) frente a «en cualquier estado» (versión anterior). Usa la final.
-4. **Numeración:** falta RN-27 y falta RNF-09; no es un error de implementación, solo de numeración.
+4. **Numeración:** resuelto el 30/12/2026. RF, RNF y RN siguen el documento entregado (38, 17 y 31). Las reglas nuevas conservan RN-33 a RN-39, por lo que RN-32 queda libre. La bitácora de TT1 usa numeraciones anteriores.
 5. **Alojamiento de la PWA:** notas antiguas dicen GitHub Pages; la decisión más reciente es Cloudflare Workers.
 6. **Tipo de instrumento:** resuelto. La versión final de IU07 ya no lo muestra.
 7. **IU07 y respuestas:** muestra el número de respuestas y la fecha de cierre, datos del otro servicio. La PWA tendría que consultarlos aparte para cada instrumento publicado, o se quitan de la lista.
 8. **Exportación DDI:** TT1 excluye historial de revisión; la ampliación (§9.2) lo incluiría.
 9. **Criterios de evaluación por reactivo:** el mensaje del director (fase 4) lista cinco: relevancia, claridad, congruencia, representatividad y suficiencia. Su prototipo usa cuatro: relevancia, claridad, congruencia y adecuación a la población. Este documento usa los cuatro del prototipo (F3); confirma con el usuario.
-10. **RNF-02:** las notas de TT1 dicen 85 % de solicitudes en menos de 5 s; el texto de requerimientos que se entrega dice 95 %. Se usa 95 % (`docs/requerimientos.md`) hasta confirmarlo.
+10. **RNF-02:** resuelto. Se usa 85 %, como dice el documento entregado.
 11. **Cronograma de TT2:** el protocolo y la versión de TT1 no coinciden en la duración; confirma las fechas con el usuario.
 
 ## 14. Convenciones de trabajo para Claude Code
