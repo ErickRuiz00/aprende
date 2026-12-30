@@ -1,0 +1,100 @@
+{
+  "id": "6c5cfb74-1fb7-45a3-999f-cc63da2c9a13",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.investigador": {
+      "name": "investigador",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "correo": {
+          "name": "correo",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "institucion": {
+          "name": "institucion",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "contrasena_hash": {
+          "name": "contrasena_hash",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "esta_verificado": {
+          "name": "esta_verificado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "enlace_verificacion_hash": {
+          "name": "enlace_verificacion_hash",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "enlace_verificacion_expira_en": {
+          "name": "enlace_verificacion_expira_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "enlace_recuperacion_hash": {
+          "name": "enlace_recuperacion_hash",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "enlace_recuperacion_expira_en": {
+          "name": "enlace_recuperacion_expira_en",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "investigador_correo_unique": {
+          "name": "investigador_correo_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "correo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -36,5 +36,5 @@ test('publica la documentación OpenAPI', async () => {
 
 test('se conecta a su propia base', async () => {
   const { rows } = await app.get<Base>(BASE).execute(sql`select current_database() as nombre`);
-  expect(rows).toEqual([{ nombre: 'instrumentos' }]);
+  expect(rows).toEqual([{ nombre: 'instrumentos_pruebas' }]);
 });
