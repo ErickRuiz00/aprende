@@ -26,7 +26,7 @@ Archivos de apoyo en `docs/` (léelos antes de implementar la parte que correspo
 - `docs/referencias/ddi-guia-borrador-v4.md`: guía borrador de la DDI Alliance para documentar preguntas y cuestionarios.
 - `docs/glosario.md`.
 
-**Lo que NO está en este paquete:** las 31 historias de usuario, los endpoints exactos (30 en el servicio de instrumentos y 8 en el de respuestas, según el diseño de TT1), los mockups de UI (IU01–IU21) y los criterios de aceptación de cada historia. Existen en el documento de TT1 del usuario. Si los necesitas, pídeselos.
+**Lo que NO está en este paquete:** las 31 historias de usuario, los endpoints exactos (30 en el servicio de instrumentos y 8 en el de respuestas, según el diseño de TT1) y los criterios de aceptación de cada historia. Existen en el documento de TT1 del usuario. Si los necesitas, pídeselos. Los mockups sí están, en `docs/mockups/` (falta el archivo de IU10).
 
 ## 1. Objetivo
 
@@ -53,10 +53,10 @@ Qué es y qué no es:
 
 - Cuentas de investigador con verificación de correo, recuperación y cambio de contraseña (RF-01 a RF-06).
 - Instrumentos con tres tipos de pregunta: opción múltiple, por rangos y abierta (RF-07 a RF-17).
-- Revisión colaborativa por rondas con revisores designados, plazo, comentarios y regla de aprobación (RF-18 a RF-23, RN-10 a RN-21).
-- Publicación con versión inmutable, enlace y QR (generado en la PWA), detener, reactivar y fecha límite de recolección (RF-24 a RF-27).
-- Participante sin cuenta, antibot, respuesta y confirmación; respuestas inmutables; consulta del dueño; exportación CSV (RF-28 a RF-34).
-- Exportación del instrumento publicado en XML DDI-Lifecycle (RF-35).
+- Revisión colaborativa por rondas con revisores designados, plazo, comentarios y regla de aprobación (RF-18 a RF-24, RN-10 a RN-21).
+- Publicación con versión inmutable, enlace y QR (generado en la PWA), detener, reactivar y fecha límite de recolección (RF-25 a RF-28).
+- Participante sin cuenta, antibot, respuesta y confirmación; respuestas inmutables; consulta del dueño; exportación CSV (RF-29 a RF-35).
+- Exportación del instrumento publicado en XML DDI-Lifecycle (RF-36).
 
 ### 3.2 Nuevo alcance educativo `[NUEVO]`
 
@@ -226,7 +226,7 @@ Qué dice el estándar (verificado en la documentación de DDI 3.3):
 
 - DDI **no define estados ni reglas de aprobación**; modela cómo documentar el desarrollo de un cuestionario y sus versiones. «Development» aquí es el desarrollo y la prueba del cuestionario, no de software.
 - Modelo: `DataCaptureDevelopment` contiene un `DevelopmentPlan` (qué pruebas se harán), una `DevelopmentImplementation` (su ejecución sobre un objeto, con actividades como `ContentReviewActivity` o `CognitiveExpertReviewActivity`) y `DevelopmentResults` (hallazgos, con `ResultsDate` y `ResultDetail`).
-- El `QuestionItem` hereda `DevelopmentResultsReference`, que apunta a los resultados **que dieron origen a esa versión**, y las propiedades de versionado: `Version`, `VersionRationale`, `VersionResponsibility`, `VersionDate`, `IsPublished`.
+- El `QuestionItem` hereda `DevelopmentResultsReference`, que apunta a los resultados **que dieron origen a esa versión**, y las propiedades de versionado: `Version`, `VersionRationale`, `VersionResponsibility` y los atributos `versionDate` e `isPublished`.
 
 Mapeo propuesto:
 
@@ -236,14 +236,14 @@ Mapeo propuesto:
 | Instantánea revisada de la ronda | `DevelopmentObject` de la implementación |
 | Resultado de la ronda | `DevelopmentResults` con `ResultsDate` y `ResultDetail` |
 | Versión siguiente que nace de la ronda | `QuestionItem` con `DevelopmentResultsReference` |
-| Motivo, autor y fecha del cambio | `VersionRationale`, `VersionResponsibility`, `VersionDate` |
+| Motivo, autor y fecha del cambio | `VersionRationale`, `VersionResponsibility`, atributo `versionDate` |
 | Constructo e indicador | `Concept` + `ConceptReference` del ítem |
-| Población objetivo | `Universe` (nombre del elemento por confirmar) |
+| Población objetivo | `Universe` (confirmado; `QuestionItem` no puede referenciarlo, falta decidir dónde ligarlo) |
 | Archivos o documentos externos | `OtherMaterial` (solo apunta; no entiende el contenido) |
 
 **Límites verificados:** `ResultDetail` solo tiene tipo de resultado codificado, descripción de texto con formato, fecha y evaluación de requisitos. **No hay campos para puntajes por criterio y por revisor**: irían como texto o como material adjunto referenciado. DDI no tiene un elemento evidente para resultados estadísticos (fase 6). La jerarquía constructo → dimensión → indicador no está confirmada (`Concept` tiene `SubclassOfReference`, pensada para calificar un concepto). El enlace entre ronda, resultados y versión sí es trazable en DDI; el contenido fino se queda en la plataforma.
 
-**Primer paso obligatorio (spike):** antes de modelar todo, generar el XML de **un solo ítem** (R07 del prototipo, con sus versiones 1.0 y 1.1 y una ronda) y validarlo contra el XSD 3.3. Esto resuelve los puntos por confirmar: nombre del elemento de universo, estructura real de `ResultDetail` y dónde cabe cada dato. Nota: el ejemplo oficial «Questionnaire Development» usa `DevelopmentProcess`, mientras que la documentación del modelo 3.3 describe `DevelopmentImplementation`; el XSD decide.
+**Primer paso obligatorio (spike), HECHO el 30/12/2026:** resultados en `spikes/ddi-r07/README.md`; el XSD usa `DevelopmentImplementation`. Planteamiento original: antes de modelar todo, generar el XML de **un solo ítem** (R07 del prototipo, con sus versiones 1.0 y 1.1 y una ronda) y validarlo contra el XSD 3.3. Esto resuelve los puntos por confirmar: nombre del elemento de universo, estructura real de `ResultDetail` y dónde cabe cada dato. Nota: el ejemplo oficial «Questionnaire Development» usa `DevelopmentProcess`, mientras que la documentación del modelo 3.3 describe `DevelopmentImplementation`; el XSD decide.
 
 **Versionado a nivel de ítem:** en TT1 el instrumento se versiona **por ronda y al publicar**, no por cada cambio ni por ítem. La versión DDI de cada ítem se deriva de la instantánea de ronda. No introduzcas versionado por edición.
 
@@ -268,12 +268,12 @@ El alcance base de TT1 ya es grande (36 RF y 17 RNF). **Si el tiempo aprieta, lo
 | E0 Preparación | Repositorio, integración continua, estructura de servicios, variables de entorno de ejemplo, OpenAPI. **Spike DDI de R07** (§9.2). Cuentas de Neon, Render, Brevo y Turnstile | CI en verde; XML de un ítem validado contra el XSD |
 | E1 Cuentas | RF-01 a RF-06, RN-01 a RN-03, correo por Brevo, token RS256. Regla del primer mes | Registro, verificación, sesión y recuperación con pruebas |
 | E2 Instrumentos | RF-07 a RF-17, RN-04 a RN-09 y RN-11; tres tipos de pregunta; **evento y base de F5**; F1 | CRUD con reglas; eventos registrados desde aquí |
-| E3 Revisión | RF-18 a RF-23, RN-10 a RN-21; rondas, plazos, instantánea de ronda; F2, F3 y F4 | Flujo completo de revisión con reloj simulado |
-| E4 Publicación y respuestas | RF-24 a RF-34, RN-22 a RN-32; contrato interno; Turnstile; CSV | Publicar, responder y exportar de punta a punta |
-| E5 DDI | RF-35, RNF-14; ampliación §9.2 | XML válido de instrumentos con ronda |
+| E3 Revisión | RF-18 a RF-24, RN-10 a RN-21; rondas, plazos, instantánea de ronda; F2, F3 y F4 | Flujo completo de revisión con reloj simulado |
+| E4 Publicación y respuestas | RF-25 a RF-35, RN-22 a RN-32; contrato interno; Turnstile; CSV | Publicar, responder y exportar de punta a punta |
+| E5 DDI | RF-36, RNF-14; ampliación §9.2 | XML válido de instrumentos con ronda |
 | E6 Cierre | F6, PWA instalable, pruebas de extremo a extremo, manual de usuario, ajustes de interfaz | Demo completa; documentación |
 
-Interfaz: el usuario tiene 21 mockups (IU01–IU21) con la identidad visual de TT1. Pídeselos antes de construir pantallas. El nombre de la plataforma **no está definido**: los mockups usan «Plataforma» provisionalmente. «APRENDE» es el nombre del laboratorio o de la propuesta del director; está por confirmar si es el nombre del sistema.
+Interfaz: los mockups (IU01–IU21) con la identidad visual de TT1 están en `docs/mockups/`; falta el archivo de IU10. El nombre de la plataforma **no está definido**: los mockups usan «Plataforma» provisionalmente. «APRENDE» es el nombre del laboratorio o de la propuesta del director; está por confirmar si es el nombre del sistema.
 
 ## 12. Decisiones abiertas
 
@@ -291,6 +291,11 @@ Interfaz: el usuario tiene 21 mockups (IU01–IU21) con la identidad visual de T
 | 10 | ¿Likert con opción múltiple de valores numéricos o tipo nuevo? | Opción múltiple (sin tipo nuevo) |
 | 11 | Algoritmo de hash de contraseñas | argon2id (o bcrypt) |
 | 12 | Nombre de la plataforma | Pendiente |
+| 13 | Trazabilidad entre servicios: `Evento` está solo en instrumentos, pero detener, reactivar, cerrar y exportar CSV ocurren en respuestas | Una tabla de eventos en cada servicio; la PWA une ambas líneas de tiempo |
+| 14 | Revisores en Borrador: RN-12 permite designarlos, pero en la Fig. 21 la designación exige una ronda | Pendiente |
+| 15 | Instrucciones: RF-07 las pide, pero faltan en la Fig. 21 y en IU08 | Agregar el campo |
+| 16 | Institución: opcional en RF-01, obligatoria según la bitácora de IU01 | Pendiente |
+| 17 | RNF-03 (15 min) con Render dormido | Evaluar los plazos en cada solicitud |
 
 ## 13. Inconsistencias detectadas en los documentos de origen
 
@@ -301,7 +306,7 @@ Aclárralas con el usuario antes de implementar lo que las toque:
 3. **RF-08 y RN-11:** descartar «mientras no haya sido publicado» (versión final) frente a «en cualquier estado» (versión anterior). Usa la final.
 4. **Numeración:** falta RN-27 y falta RNF-09; no es un error de implementación, solo de numeración.
 5. **Alojamiento de la PWA:** notas antiguas dicen GitHub Pages; la decisión más reciente es Cloudflare Workers.
-6. **Tipo de instrumento:** los mockups de «Mis instrumentos» (IU07) muestran Encuesta, Escala o Cuestionario, pero ese campo no existe en el modelo ni en la API. Hay que agregarlo o quitarlo de la pantalla.
+6. **Tipo de instrumento:** resuelto. La versión final de IU07 ya no lo muestra.
 7. **IU07 y respuestas:** muestra el número de respuestas y la fecha de cierre, datos del otro servicio. La PWA tendría que consultarlos aparte para cada instrumento publicado, o se quitan de la lista.
 8. **Exportación DDI:** TT1 excluye historial de revisión; la ampliación (§9.2) lo incluiría.
 9. **Criterios de evaluación por reactivo:** el mensaje del director (fase 4) lista cinco: relevancia, claridad, congruencia, representatividad y suficiencia. Su prototipo usa cuatro: relevancia, claridad, congruencia y adecuación a la población. Este documento usa los cuatro del prototipo (F3); confirma con el usuario.

@@ -1,0 +1,25 @@
+{
+  "name": "aprende",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "bases": "docker compose up -d --wait",
+    "dev:web": "npm run dev -w web",
+    "dev:instrumentos": "npm run dev -w instrumentos",
+    "dev:respuestas": "npm run dev -w respuestas",
+    "tipos": "npm run tipos --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces",
+    "ddi": "node spikes/ddi-r07/generar.ts && java spikes/ddi-r07/Validar.java docs/referencias/ddi-3.3-xsd/instance.xsd spikes/ddi-r07/r07.xml"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "~6.0.2"
+  }
+}

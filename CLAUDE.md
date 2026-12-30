@@ -35,10 +35,16 @@ Dominio con pruebas unitarias antes que el resto; reloj inyectable para plazos (
 
 ## Comandos
 
-Aún no existen: el repositorio está vacío. Al crear el monorepo, documenta aquí los comandos de instalación, desarrollo, pruebas y construcción.
+Requisitos: Node 24, Docker y Java 17. Monorepo con npm workspaces: `apps/web`, `apps/instrumentos` y `apps/respuestas`.
+
+- `npm install`: instala todo. La primera vez, copia `.env.example` como `.env` en cada servicio.
+- `npm run bases`: levanta las dos bases PostgreSQL locales (puertos 5433 y 5434).
+- `npm run dev:instrumentos` (3001), `npm run dev:respuestas` (3002), `npm run dev:web` (5173): desarrollo, cada uno en su terminal. OpenAPI en `/api/docs`.
+- `npm run tipos`, `npm test`, `npm run build`: todo el monorepo; agrega `-w instrumentos` (o `respuestas`, `web`) para uno solo. Las pruebas necesitan las bases.
+- `npm run ddi`: genera el XML del spike y lo valida contra el XSD.
 
 ## Primer paso
 
 1. Pregunta al usuario las decisiones que bloquean la etapa E0 y confirma la estructura del repositorio.
-2. Haz el **spike DDI**: generar el XML de un solo ítem (R07, versiones 1.0 y 1.1, una ronda) y validarlo contra el XSD 3.3 (SPEC §9.2).
+2. **Hecho** (`spikes/ddi-r07/README.md`). Spike DDI: generar el XML de un solo ítem (R07, versiones 1.0 y 1.1, una ronda) y validarlo contra el XSD 3.3 (SPEC §9.2).
 3. Sigue el plan por etapas del SPEC §11. Lo nuevo (F1 a F7) se recorta primero si el tiempo aprieta; F5 (trazabilidad) se diseña desde el inicio.

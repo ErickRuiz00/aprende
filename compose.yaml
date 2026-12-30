@@ -1,0 +1,17 @@
+# Bases locales: una por servicio, como en producción (dos proyectos Neon).
+services:
+  bd-instrumentos:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: instrumentos, POSTGRES_PASSWORD: local, POSTGRES_DB: instrumentos }
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["bd-instrumentos:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "instrumentos"], interval: 2s, retries: 30 }
+  bd-respuestas:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: respuestas, POSTGRES_PASSWORD: local, POSTGRES_DB: respuestas }
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["bd-respuestas:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "respuestas"], interval: 2s, retries: 30 }
+volumes:
+  bd-instrumentos:
+  bd-respuestas:
