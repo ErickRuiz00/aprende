@@ -28,3 +28,7 @@ coverage/
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# Documento de TT1
+/docs/TrabajoTerminal.docx
+/docs/TT1-ENTREGABLE.pdf
