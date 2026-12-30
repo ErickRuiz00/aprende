@@ -1,0 +1,123 @@
+import { type FormEvent, type InputHTMLAttributes, type ReactNode, useId, useState } from 'react';
+import { Link } from 'react-router';
+import { ErrorDeApi } from './api';
+
+const TRAZOS = {
+  flecha: <path d="M4 12h16m-6-6 6 6-6 6" />,
+  regreso: <path d="M20 12H4m6-6-6 6 6 6" />,
+  palomita: <path d="m4 13 5 5L20 7" />,
+  alerta: <path d="M12 4v10m0 5v.01" />,
+  sobre: <path d="M3 5h18v14H3zm0 1 9 7 9-7" />,
+  ojo: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
+  ojoCerrado: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><path d="m4 20 16-16" /></>,
+  candado: <><path d="M5 11h14v10H5z" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
+  salida: <path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5" />,
+};
+
+export function Icono({ nombre }: { nombre: keyof typeof TRAZOS }) {
+  return (
+    <svg className="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {TRAZOS[nombre]}
+    </svg>
+  );
+}
+
+/** Página de cuentas: barra con el nombre provisional y la sección. */
+export function Pagina({ seccion, children }: { seccion: string; children: ReactNode }) {
+  return (
+    <div className="pagina">
+      <header className="barra">
+        <span className="marca">Plataforma</span>
+        <span className="seccion">{seccion}</span>
+      </header>
+      <main>{children}</main>
+    </div>
+  );
+}
+
+export function Titulo({ children, enfasis, intro }: { children: ReactNode; enfasis: string; intro?: ReactNode }) {
+  return (
+    <>
+      <h1>{children} <em>{enfasis}</em></h1>
+      {intro && <p className="intro">{intro}</p>}
+    </>
+  );
+}
+
+type PropsDeCampo = InputHTMLAttributes<HTMLInputElement> & { numero: string; etiqueta: string; ayuda?: string; opcional?: boolean };
+
+export function Campo({ numero, etiqueta, ayuda, opcional, type, ...resto }: PropsDeCampo) {
+  const id = useId();
+  const [visible, setVisible] = useState(false);
+  const secreto = type === 'password';
+  return (
+    <div className="campo">
+      <label htmlFor={id}>
+        <span className="numero" aria-hidden="true">{numero}</span> {etiqueta} {opcional && <span className="opcional">(opcional)</span>}
+      </label>
+      <div className="caja">
+        <input id={id} type={secreto && visible ? 'text' : type} aria-describedby={ayuda && `${id}-ayuda`} {...resto} />
+        {secreto && (
+          <button type="button" className="ver" onClick={() => setVisible(!visible)} aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}>
+            <Icono nombre={visible ? 'ojoCerrado' : 'ojo'} />
+          </button>
+        )}
+        {resto.readOnly && <Icono nombre="candado" />}
+      </div>
+      {ayuda && <p className="ayuda" id={`${id}-ayuda`}>{ayuda}</p>}
+    </div>
+  );
+}
+
+/** Formulario que muestra los mensajes del servidor. `enviar` recibe los campos por nombre. */
+export function Formulario({ boton, enviar, children }: { boton: string; enviar: (datos: Record<string, string>) => Promise<void>; children: ReactNode }) {
+  const [errores, setErrores] = useState<string[]>([]);
+  const [enviando, setEnviando] = useState(false);
+
+  async function alEnviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const datos = Object.fromEntries(new FormData(evento.currentTarget)) as Record<string, string>;
+    setErrores([]);
+    setEnviando(true);
+    try {
+      await enviar(datos);
+    } catch (error) {
+      if (!(error instanceof ErrorDeApi)) throw error;
+      setErrores(error.mensajes);
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <form onSubmit={alEnviar} noValidate>
+      {children}
+      {errores.length > 0 && (
+        <div className="aviso error" role="alert">
+          <ul>{errores.map((e) => <li key={e}>{e}</li>)}</ul>
+        </div>
+      )}
+      <button className="boton" disabled={enviando}>{boton} <Icono nombre="flecha" /></button>
+    </form>
+  );
+}
+
+export function BotonEnlace({ a, children }: { a: string; children: ReactNode }) {
+  return <Link className="boton" to={a}>{children} <Icono nombre="flecha" /></Link>;
+}
+
+export function Fila({ a, children }: { a: string; children: ReactNode }) {
+  return <Link className="fila" to={a}>{children} <Icono nombre="flecha" /></Link>;
+}
+
+export function Pie({ pregunta, a, children }: { pregunta: string; a: string; children: ReactNode }) {
+  return <p className="pie">{pregunta} <Link to={a}>{children} <Icono nombre="flecha" /></Link></p>;
+}
+
+export function Sello({ icono, tono }: { icono: keyof typeof TRAZOS; tono: 'bien' | 'atencion' }) {
+  return <div className={`sello ${tono}`}><Icono nombre={icono} /></div>;
+}
+
+export function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+  return <dl className="dato"><dt>{etiqueta}</dt><dd>{children}</dd></dl>;
+}
