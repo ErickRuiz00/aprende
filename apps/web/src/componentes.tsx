@@ -22,16 +22,48 @@ export function Icono({ nombre }: { nombre: keyof typeof TRAZOS }) {
   );
 }
 
-/** Página de cuentas: barra con el nombre provisional y la sección. */
-export function Pagina({ seccion, children }: { seccion: string; children: ReactNode }) {
+interface PropsDePagina {
+  seccion: string;
+  titulo?: ReactNode;
+  aviso?: ReactNode;
+  /** Contenido secundario: en móvil va al final; en escritorio, bajo el título. */
+  apoyo?: ReactNode;
+  children: ReactNode;
+}
+
+/** Página de cuentas. En móvil es una columna; en escritorio, el título queda a la izquierda y la tarea a la derecha. */
+export function Pagina({ seccion, titulo, aviso, apoyo, children }: PropsDePagina) {
   return (
     <div className="pagina">
       <header className="barra">
         <span className="marca">Plataforma</span>
         <span className="seccion">{seccion}</span>
       </header>
-      <main>{children}</main>
+      <main>
+        {aviso && <div className="zona-aviso">{aviso}</div>}
+        {titulo && <div className="zona-titulo">{titulo}</div>}
+        <div className="zona-tarea">{children}</div>
+        {apoyo && <div className="zona-apoyo">{apoyo}</div>}
+      </main>
     </div>
+  );
+}
+
+const ETAPAS = [
+  ['Borrador', 'Diseñas las preguntas.'],
+  ['En revisión', 'Otros investigadores lo evalúan.'],
+  ['Aprobado', 'Al menos el 75 % de los revisores lo aceptó.'],
+  ['Publicado', 'Recibes respuestas con un enlace o código QR.'],
+];
+
+/** Presenta el recorrido de un instrumento. Solo se muestra en escritorio. */
+export function Etapas() {
+  return (
+    <ol className="etapas" aria-label="Etapas de un instrumento">
+      {ETAPAS.map(([nombre, detalle]) => (
+        <li key={nombre}><strong>{nombre}</strong><span>{detalle}</span></li>
+      ))}
+    </ol>
   );
 }
 

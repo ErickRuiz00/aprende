@@ -57,7 +57,7 @@ input:read-only { border-color: var(--linea); box-shadow: none; background: var(
 .pie a { font-weight: 600; }
 .regreso { display: inline-block; margin-top: .9rem; font-weight: 500; }
 .regreso + h1 { margin-top: .75rem; }
-h1 + form { margin-top: 1.5rem; }
+.zona-titulo:has(h1:last-child) { margin-bottom: 1.5rem; }
 
 .sello { display: grid; place-items: center; width: 5rem; height: 5rem; margin-top: 2rem; border: 3px solid var(--verde); color: var(--verde); font-size: 2rem; }
 .sello.atencion { border-color: var(--ambar); color: var(--ambar); }
@@ -69,3 +69,51 @@ h1 + form { margin-top: 1.5rem; }
 .aviso .icono { color: var(--verde); }
 .aviso.error { border-color: var(--rojo); background: var(--rojo-claro); }
 .aviso ul { margin: 0; padding: 0; list-style: none; }
+.etapas { display: none; }
+
+/* Tableta: una columna más holgada, con la barra a todo lo ancho */
+@media (min-width: 40rem) {
+  .pagina { display: flex; flex-direction: column; min-height: 100vh; max-width: none; padding: 0; }
+  .barra { padding: 1.4rem max(3rem, calc(50% - 38rem)); }
+  main { width: 100%; max-width: 36rem; margin: 0 auto; padding: 1.5rem 3rem 4rem; }
+}
+
+/* Escritorio: título a la izquierda, tarea a la derecha */
+@media (min-width: 60rem) {
+  main {
+    --separacion: clamp(2.5rem, 4.5vw, 5rem);
+    flex: 1;
+    display: grid;
+    grid-template: 'titulo tarea' auto 'apoyo tarea' 1fr / 1fr 1fr;
+    max-width: none;
+    padding: clamp(2rem, 7vh, 6rem) max(3rem, calc(50% - 38rem));
+    background: linear-gradient(to right, var(--fondo) 50%, #fff 50%);
+  }
+  main:has(.zona-aviso) { grid-template: 'titulo aviso' auto 'titulo tarea' auto 'apoyo tarea' 1fr / 1fr 1fr; }
+  .zona-titulo { grid-area: titulo; padding-right: var(--separacion); }
+  .zona-apoyo { grid-area: apoyo; padding-right: var(--separacion); }
+  .zona-tarea { grid-area: tarea; padding-left: var(--separacion); }
+  .zona-aviso { grid-area: aviso; padding-left: var(--separacion); }
+  .zona-aviso .aviso { margin: 0 0 1.75rem; }
+
+  .zona-titulo > :first-child, .zona-tarea > :first-child, .regreso + h1 { margin-top: 0; }
+  h1 { margin-bottom: 1.25rem; font-size: clamp(2.9rem, 4.6vw, 4.1rem); line-height: 1.1; text-wrap: balance; }
+  .intro { max-width: 30rem; font-size: 1.1rem; }
+  .regreso { margin-bottom: 1.25rem; }
+  .sello + h1 { margin-top: 2rem; }
+  .zona-apoyo .filas { margin-top: 1rem; }
+
+  /* El recorrido usa las mismas barras y colores de estado que «Mis instrumentos» */
+  .etapas { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; max-width: 34rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+  .etapas li { padding-top: .8rem; border-top: .6rem solid var(--etapa); font-size: .85rem; line-height: 1.45; }
+  .etapas strong { display: block; margin-bottom: .25rem; font-weight: 600; color: var(--etapa); }
+  .etapas span { display: block; padding-right: .5rem; color: var(--gris); }
+  .etapas li:nth-child(1) { --etapa: #52606d; }
+  .etapas li:nth-child(2) { --etapa: var(--ambar); }
+  .etapas li:nth-child(3) { --etapa: #1e5fa8; }
+  .etapas li:nth-child(4) { --etapa: #2e7d32; }
+}
+
+@media (min-width: 72rem) {
+  .pareja { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+}

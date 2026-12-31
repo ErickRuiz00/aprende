@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { api, ErrorDeApi, sesion } from '../api';
-import { BotonEnlace, Campo, Dato, Fila, Formulario, Pagina, Pie, Sello, Titulo } from '../componentes';
+import { BotonEnlace, Campo, Dato, Etapas, Fila, Formulario, Pagina, Pie, Sello, Titulo } from '../componentes';
 
 const REGLA = 'Mínimo 8 caracteres, con una mayúscula, una minúscula y un número.';
 
@@ -13,17 +13,26 @@ export function Registro() {
   const [enviadoA, setEnviadoA] = useState('');
   if (enviadoA) {
     return (
-      <Pagina seccion="Registro">
-        <Sello icono="sobre" tono="bien" />
-        <Titulo enfasis="correo." intro="Te enviamos un enlace para verificar tu cuenta. El enlace dura 24 horas.">Revisa tu</Titulo>
+      <Pagina
+        seccion="Registro"
+        titulo={
+          <>
+            <Sello icono="sobre" tono="bien" />
+            <Titulo enfasis="correo." intro="Te enviamos un enlace para verificar tu cuenta. El enlace dura 24 horas.">Revisa tu</Titulo>
+          </>
+        }
+      >
         <Dato etiqueta="Enviado a">{enviadoA}</Dato>
         <BotonEnlace a="/iniciar-sesion">Iniciar sesión</BotonEnlace>
       </Pagina>
     );
   }
   return (
-    <Pagina seccion="Registro">
-      <Titulo enfasis="cuenta." intro="Para diseñar y revisar instrumentos de investigación.">Crea tu</Titulo>
+    <Pagina
+      seccion="Registro"
+      titulo={<Titulo enfasis="cuenta." intro="Para diseñar y revisar instrumentos de investigación.">Crea tu</Titulo>}
+      apoyo={<Etapas />}
+    >
       <Formulario
         boton="Crear cuenta"
         enviar={async (datos) => {
@@ -34,8 +43,10 @@ export function Registro() {
         <Campo numero="01" etiqueta="Nombre completo" name="nombre" autoComplete="name" />
         <Campo numero="02" etiqueta="Institución" opcional name="institucion" autoComplete="organization" />
         <Campo numero="03" etiqueta="Correo electrónico" name="correo" type="email" autoComplete="email" />
-        <Campo numero="04" etiqueta="Contraseña" name="contrasena" type="password" autoComplete="new-password" ayuda={REGLA} />
-        <Campo numero="05" etiqueta="Confirmar contraseña" name="confirmacion" type="password" autoComplete="new-password" placeholder="Repite tu contraseña" />
+        <div className="pareja">
+          <Campo numero="04" etiqueta="Contraseña" name="contrasena" type="password" autoComplete="new-password" ayuda={REGLA} />
+          <Campo numero="05" etiqueta="Confirmar contraseña" name="confirmacion" type="password" autoComplete="new-password" placeholder="Repite tu contraseña" />
+        </div>
       </Formulario>
       <p className="ayuda">Te enviaremos un enlace para verificar tu correo.</p>
       <Pie pregunta="¿Ya tienes cuenta?" a="/iniciar-sesion">Iniciar sesión</Pie>
@@ -64,9 +75,15 @@ export function VerificarCorreo() {
 
   if (correo) {
     return (
-      <Pagina seccion="Verificación">
-        <Sello icono="palomita" tono="bien" />
-        <Titulo enfasis="verificado." intro="Tu cuenta ya está activa. Ya puedes iniciar sesión y empezar a diseñar instrumentos.">Correo</Titulo>
+      <Pagina
+        seccion="Verificación"
+        titulo={
+          <>
+            <Sello icono="palomita" tono="bien" />
+            <Titulo enfasis="verificado." intro="Tu cuenta ya está activa. Ya puedes iniciar sesión y empezar a diseñar instrumentos.">Correo</Titulo>
+          </>
+        }
+      >
         <Dato etiqueta="Correo verificado">{correo}</Dato>
         <BotonEnlace a="/iniciar-sesion">Iniciar sesión</BotonEnlace>
       </Pagina>
@@ -77,9 +94,15 @@ export function VerificarCorreo() {
   }
   if (error) {
     return (
-      <Pagina seccion="Verificación">
-        <Sello icono="alerta" tono="atencion" />
-        <Titulo enfasis="válido." intro={`${error.message} Los enlaces de verificación duran 24 horas y solo pueden usarse una vez.`}>El enlace ya no es</Titulo>
+      <Pagina
+        seccion="Verificación"
+        titulo={
+          <>
+            <Sello icono="alerta" tono="atencion" />
+            <Titulo enfasis="válido." intro={`${error.message} Los enlaces de verificación duran 24 horas y solo pueden usarse una vez.`}>El enlace ya no es</Titulo>
+          </>
+        }
+      >
         <ol className="pasos">
           <li><span className="numero">01</span> Regístrate de nuevo con el mismo correo.</li>
           <li><span className="numero">02</span> Recibirás un enlace nuevo; el anterior dejará de funcionar.</li>
@@ -96,8 +119,11 @@ export function VerificarCorreo() {
 export function InicioDeSesion() {
   const navegar = useNavigate();
   return (
-    <Pagina seccion="Acceso">
-      <Titulo enfasis="instrumentos." intro="Plataforma para diseñar, revisar y aplicar instrumentos de investigación.">Accede a tus</Titulo>
+    <Pagina
+      seccion="Acceso"
+      titulo={<Titulo enfasis="instrumentos." intro="Plataforma para diseñar, revisar y aplicar instrumentos de investigación.">Accede a tus</Titulo>}
+      apoyo={<Etapas />}
+    >
       <Formulario
         boton="Iniciar sesión"
         enviar={async (datos) => {
@@ -122,17 +148,25 @@ export function RecuperarContrasena() {
   const [enviadoA, setEnviadoA] = useState('');
   if (enviadoA) {
     return (
-      <Pagina seccion="Recuperación">
-        <Sello icono="sobre" tono="bien" />
-        <Titulo enfasis="correo." intro="Si el correo corresponde a una cuenta, te enviamos un enlace para crear una contraseña nueva. El enlace dura 1 hora.">Revisa tu</Titulo>
+      <Pagina
+        seccion="Recuperación"
+        titulo={
+          <>
+            <Sello icono="sobre" tono="bien" />
+            <Titulo enfasis="correo." intro="Si el correo corresponde a una cuenta, te enviamos un enlace para crear una contraseña nueva. El enlace dura 1 hora.">Revisa tu</Titulo>
+          </>
+        }
+      >
         <Dato etiqueta="Enviado a">{enviadoA}</Dato>
         <BotonEnlace a="/iniciar-sesion">Volver a iniciar sesión</BotonEnlace>
       </Pagina>
     );
   }
   return (
-    <Pagina seccion="Recuperación">
-      <Titulo enfasis="contraseña." intro="Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.">Recupera tu</Titulo>
+    <Pagina
+      seccion="Recuperación"
+      titulo={<Titulo enfasis="contraseña." intro="Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.">Recupera tu</Titulo>}
+    >
       <Formulario
         boton="Enviar enlace"
         enviar={async (datos) => {
@@ -153,26 +187,40 @@ export function RestablecerContrasena() {
   const [resultado, setResultado] = useState<'actualizada' | 'enlaceInvalido' | undefined>(codigo ? undefined : 'enlaceInvalido');
   if (resultado === 'actualizada') {
     return (
-      <Pagina seccion="Recuperación">
-        <Sello icono="palomita" tono="bien" />
-        <Titulo enfasis="actualizada." intro="Ya puedes iniciar sesión con tu contraseña nueva.">Contraseña</Titulo>
+      <Pagina
+        seccion="Recuperación"
+        titulo={
+          <>
+            <Sello icono="palomita" tono="bien" />
+            <Titulo enfasis="actualizada." intro="Ya puedes iniciar sesión con tu contraseña nueva.">Contraseña</Titulo>
+          </>
+        }
+      >
         <BotonEnlace a="/iniciar-sesion">Iniciar sesión</BotonEnlace>
       </Pagina>
     );
   }
   if (resultado === 'enlaceInvalido') {
     return (
-      <Pagina seccion="Recuperación">
-        <Sello icono="alerta" tono="atencion" />
-        <Titulo enfasis="válido." intro="Los enlaces de recuperación duran 1 hora y solo pueden usarse una vez. Solicita uno nuevo con tu correo.">El enlace ya no es</Titulo>
+      <Pagina
+        seccion="Recuperación"
+        titulo={
+          <>
+            <Sello icono="alerta" tono="atencion" />
+            <Titulo enfasis="válido." intro="Los enlaces de recuperación duran 1 hora y solo pueden usarse una vez. Solicita uno nuevo con tu correo.">El enlace ya no es</Titulo>
+          </>
+        }
+      >
         <BotonEnlace a="/recuperar-contrasena">Solicitar un enlace nuevo</BotonEnlace>
         <Pie pregunta="¿Ya recuerdas tu contraseña?" a="/iniciar-sesion">Iniciar sesión</Pie>
       </Pagina>
     );
   }
   return (
-    <Pagina seccion="Recuperación">
-      <Titulo enfasis="contraseña nueva." intro="Será la que uses para iniciar sesión.">Elige una</Titulo>
+    <Pagina
+      seccion="Recuperación"
+      titulo={<Titulo enfasis="contraseña nueva." intro="Será la que uses para iniciar sesión.">Elige una</Titulo>}
+    >
       <Formulario
         boton="Guardar contraseña"
         enviar={async (datos) => {

@@ -46,9 +46,25 @@ export function Perfil() {
     return <Pagina seccion="Perfil">{error ? <div className="aviso error" role="alert">{error}</div> : <p role="status">Cargando…</p>}</Pagina>;
   }
   return (
-    <Pagina seccion="Perfil">
-      {aviso && <Confirmacion>{aviso}</Confirmacion>}
-      <Titulo enfasis="perfil.">Tu</Titulo>
+    <Pagina
+      seccion="Perfil"
+      aviso={aviso && <Confirmacion>{aviso}</Confirmacion>}
+      titulo={<Titulo enfasis="perfil.">Tu</Titulo>}
+      apoyo={
+        <nav className="filas">
+          <Fila a="/perfil/contrasena">Cambiar contraseña</Fila>
+          <button
+            className="fila salir"
+            onClick={() => {
+              sesion.cerrar();
+              navegar('/iniciar-sesion', { replace: true });
+            }}
+          >
+            Cerrar sesión <Icono nombre="salida" />
+          </button>
+        </nav>
+      }
+    >
       <Formulario
         boton="Guardar cambios"
         enviar={async ({ nombre, institucion }) => {
@@ -63,18 +79,6 @@ export function Perfil() {
         <Campo numero="02" etiqueta="Institución" opcional name="institucion" defaultValue={perfil.institucion ?? ''} autoComplete="organization" />
         <Campo numero="03" etiqueta="Correo electrónico" value={perfil.correo} readOnly ayuda="El correo no se puede cambiar." />
       </Formulario>
-      <nav className="filas">
-        <Fila a="/perfil/contrasena">Cambiar contraseña</Fila>
-        <button
-          className="fila salir"
-          onClick={() => {
-            sesion.cerrar();
-            navegar('/iniciar-sesion', { replace: true });
-          }}
-        >
-          Cerrar sesión <Icono nombre="salida" />
-        </button>
-      </nav>
     </Pagina>
   );
 }
@@ -84,9 +88,15 @@ export function CambiarContrasena() {
   const pedir = useApiConSesion();
   const navegar = useNavigate();
   return (
-    <Pagina seccion="Perfil">
-      <Link className="regreso" to="/perfil"><Icono nombre="regreso" /> Perfil</Link>
-      <Titulo enfasis="contraseña.">Cambia tu</Titulo>
+    <Pagina
+      seccion="Perfil"
+      titulo={
+        <>
+          <Link className="regreso" to="/perfil"><Icono nombre="regreso" /> Perfil</Link>
+          <Titulo enfasis="contraseña.">Cambia tu</Titulo>
+        </>
+      }
+    >
       <Formulario
         boton="Cambiar contraseña"
         enviar={async (datos) => {
