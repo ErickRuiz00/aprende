@@ -1,32 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { api, ErrorDeApi, sesion } from '../api';
-import { Campo, Fila, Formulario, Icono, Pagina, Titulo } from '../componentes';
+import { sesion } from '../api';
+import { Campo, Confirmacion, Fila, Formulario, Icono, Pagina, Titulo } from '../componentes';
+import { useApiConSesion } from '../useApi';
 
 interface DatosDePerfil {
   correo: string;
   nombre: string;
   institucion: string | null;
-}
-
-/** Llama a la API; si la sesión venció (401), la cierra y lleva a iniciar sesión. */
-function useApiConSesion() {
-  const navegar = useNavigate();
-  return async <T,>(metodo: string, ruta: string, cuerpo?: unknown): Promise<T> => {
-    try {
-      return await api<T>(metodo, ruta, cuerpo);
-    } catch (error) {
-      if (error instanceof ErrorDeApi && error.estado === 401) {
-        sesion.cerrar();
-        navegar('/iniciar-sesion', { replace: true });
-      }
-      throw error;
-    }
-  };
-}
-
-function Confirmacion({ children }: { children: string }) {
-  return <div className="aviso" role="status"><Icono nombre="palomita" /> {children}</div>;
 }
 
 /** IU06 · HU04 y HU07 */
@@ -49,7 +30,12 @@ export function Perfil() {
     <Pagina
       seccion="Perfil"
       aviso={aviso && <Confirmacion>{aviso}</Confirmacion>}
-      titulo={<Titulo enfasis="perfil.">Tu</Titulo>}
+      titulo={
+        <>
+          <Link className="regreso" to="/instrumentos"><Icono nombre="regreso" /> Mis instrumentos</Link>
+          <Titulo enfasis="perfil.">Tu</Titulo>
+        </>
+      }
       apoyo={
         <nav className="filas">
           <Fila a="/perfil/contrasena">Cambiar contraseña</Fila>

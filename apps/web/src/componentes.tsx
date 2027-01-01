@@ -1,4 +1,4 @@
-import { type FormEvent, type InputHTMLAttributes, type ReactNode, useId, useState } from 'react';
+import { type FormEvent, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, useId, useState } from 'react';
 import { Link } from 'react-router';
 import { ErrorDeApi } from './api';
 
@@ -11,6 +11,8 @@ const TRAZOS = {
   ojo: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></>,
   ojoCerrado: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" /><path d="m4 20 16-16" /></>,
   candado: <><path d="M5 11h14v10H5z" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
+  mas: <path d="M12 4v16M4 12h16" />,
+  asa: <path strokeWidth="4" d="M8 5v.01M8 12v.01M8 19v.01M16 5v.01M16 12v.01M16 19v.01" />,
   salida: <path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5" />,
 };
 
@@ -76,7 +78,22 @@ export function Titulo({ children, enfasis, intro }: { children: ReactNode; enfa
   );
 }
 
-type PropsDeCampo = InputHTMLAttributes<HTMLInputElement> & { numero: string; etiqueta: string; ayuda?: string; opcional?: boolean };
+interface PropsDeEtiqueta {
+  numero: string;
+  etiqueta: string;
+  ayuda?: string;
+  opcional?: boolean;
+}
+
+function Etiqueta({ id, numero, etiqueta, opcional }: PropsDeEtiqueta & { id: string }) {
+  return (
+    <label htmlFor={id}>
+      <span className="numero" aria-hidden="true">{numero}</span> {etiqueta} {opcional && <span className="opcional">(opcional)</span>}
+    </label>
+  );
+}
+
+type PropsDeCampo = InputHTMLAttributes<HTMLInputElement> & PropsDeEtiqueta;
 
 export function Campo({ numero, etiqueta, ayuda, opcional, type, ...resto }: PropsDeCampo) {
   const id = useId();
@@ -84,9 +101,7 @@ export function Campo({ numero, etiqueta, ayuda, opcional, type, ...resto }: Pro
   const secreto = type === 'password';
   return (
     <div className="campo">
-      <label htmlFor={id}>
-        <span className="numero" aria-hidden="true">{numero}</span> {etiqueta} {opcional && <span className="opcional">(opcional)</span>}
-      </label>
+      <Etiqueta {...{ id, numero, etiqueta, opcional }} />
       <div className="caja">
         <input id={id} type={secreto && visible ? 'text' : type} aria-describedby={ayuda && `${id}-ayuda`} {...resto} />
         {secreto && (
@@ -101,8 +116,30 @@ export function Campo({ numero, etiqueta, ayuda, opcional, type, ...resto }: Pro
   );
 }
 
+type PropsDeTexto = TextareaHTMLAttributes<HTMLTextAreaElement> & PropsDeEtiqueta;
+
+/** Campo de varias líneas. */
+export function CampoDeTexto({ numero, etiqueta, ayuda, opcional, ...resto }: PropsDeTexto) {
+  const id = useId();
+  return (
+    <div className="campo">
+      <Etiqueta {...{ id, numero, etiqueta, opcional }} />
+      <textarea id={id} rows={3} aria-describedby={ayuda && `${id}-ayuda`} {...resto} />
+      {ayuda && <p className="ayuda" id={`${id}-ayuda`}>{ayuda}</p>}
+    </div>
+  );
+}
+
+interface PropsDeFormulario {
+  boton: string;
+  /** Ruta a la que lleva el botón Cancelar. */
+  cancelar?: string;
+  enviar: (datos: Record<string, string>) => Promise<void>;
+  children: ReactNode;
+}
+
 /** Formulario que muestra los mensajes del servidor. `enviar` recibe los campos por nombre. */
-export function Formulario({ boton, enviar, children }: { boton: string; enviar: (datos: Record<string, string>) => Promise<void>; children: ReactNode }) {
+export function Formulario({ boton, cancelar, enviar, children }: PropsDeFormulario) {
   const [errores, setErrores] = useState<string[]>([]);
   const [enviando, setEnviando] = useState(false);
 
@@ -129,9 +166,16 @@ export function Formulario({ boton, enviar, children }: { boton: string; enviar:
           <ul>{errores.map((e) => <li key={e}>{e}</li>)}</ul>
         </div>
       )}
-      <button className="boton" disabled={enviando}>{boton} <Icono nombre="flecha" /></button>
+      <div className="acciones">
+        <button className="boton" disabled={enviando}>{boton} <Icono nombre="flecha" /></button>
+        {cancelar && <Link className="boton claro" to={cancelar}>Cancelar</Link>}
+      </div>
     </form>
   );
+}
+
+export function Confirmacion({ children }: { children: ReactNode }) {
+  return <div className="aviso" role="status"><Icono nombre="palomita" /> {children}</div>;
 }
 
 export function BotonEnlace({ a, children }: { a: string; children: ReactNode }) {
