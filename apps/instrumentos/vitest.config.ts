@@ -7,6 +7,7 @@ const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
 export default defineConfig({
   test: {
     include: ['test/**/*.test.ts', 'src/**/*.test.ts'],
+    fileParallelism: false, // Las pruebas de integración comparten la base y la vacían.
     globalSetup: 'test/preparar-base.ts',
     env: {
       DATABASE_URL: 'postgres://instrumentos:local@127.0.0.1:5433/instrumentos_pruebas',

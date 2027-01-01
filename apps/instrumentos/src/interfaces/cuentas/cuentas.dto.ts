@@ -1,12 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { IsEmail, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { Obligatorio, Recortar } from '../validacion.js';
 
-const Recortar = () => Transform(({ value }) => (typeof value === 'string' ? value.trim() : value));
-const Obligatorio = (mensaje: string): PropertyDecorator => (objetivo, propiedad) => {
-  IsString({ message: mensaje })(objetivo, propiedad);
-  IsNotEmpty({ message: mensaje })(objetivo, propiedad);
-};
 const EsCorreo = (): PropertyDecorator => (objetivo, propiedad) => {
   Recortar()(objetivo, propiedad);
   Obligatorio('El correo es obligatorio.')(objetivo, propiedad);

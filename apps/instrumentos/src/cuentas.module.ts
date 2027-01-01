@@ -27,6 +27,6 @@ export const CORREO = Symbol('CORREO');
     },
     SesionGuard,
   ],
-  exports: [SESIONES, SesionGuard],
+  exports: [RELOJ, SESIONES, SesionGuard],
 })
 export class CuentasModule {}

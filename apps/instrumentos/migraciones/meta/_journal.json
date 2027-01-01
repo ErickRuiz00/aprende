@@ -8,6 +8,13 @@
       "when": 1798651360096,
       "tag": "0000_cuentas",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798840599354,
+      "tag": "0001_instrumentos",
+      "breakpoints": true
     }
   ]
 }
