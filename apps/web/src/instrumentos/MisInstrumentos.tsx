@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { Icono, Titulo } from '../componentes';
+import { Etapas, Icono, Titulo } from '../componentes';
 import { useApiConSesion } from '../useApi';
 import { Cargando, Dialogo, Etapa } from './Marco';
 import { contarPreguntas, dosCifras, type Resumen } from './tipos';
@@ -30,6 +30,7 @@ export function MisInstrumentos() {
       <div className="vacio">
         <Titulo enfasis="instrumentos." intro="Aún no tienes instrumentos. Crea el primero para empezar a diseñar sus preguntas.">Mis</Titulo>
         {crear}
+        <Etapas />
       </div>
     );
   }

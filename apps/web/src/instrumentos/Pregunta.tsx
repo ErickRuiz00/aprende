@@ -120,23 +120,25 @@ function FormularioDePregunta({ instrumento, tipo, actual, guardar }: PropsDeFor
             navegar(editor);
           }}
         >
-          <CampoDeTexto numero="01" etiqueta="Enunciado" name="enunciado" defaultValue={actual?.enunciado} maxLength={2000} />
-          {tipo === 'OpcionMultiple' && <Opciones {...{ opciones, setOpciones }} />}
-          {tipo === 'PorRangos' && <Rangos {...{ rangos, setRangos }} />}
-          {tipo === 'Abierta' && (
-            <div className="campo">
-              <p className="seccion"><span className="numero" aria-hidden="true">02</span> Respuesta abierta</p>
-              <p className="respuesta alta">Aquí escribirá su respuesta quien conteste. <span>0 / 250 caracteres</span></p>
-              <p className="ayuda">Quien responde puede escribir hasta 250 caracteres. Este límite es el mismo para todas las preguntas abiertas.</p>
-            </div>
-          )}
-          <fieldset className="campo">
-            <legend><span className="numero" aria-hidden="true">03</span> Respuesta</legend>
-            <label className="casilla grande">
-              <input type="checkbox" checked={obligatoria} onChange={(e) => setObligatoria(e.target.checked)} />
-              <span><strong>Obligatoria</strong>{obligatoria ? 'Quien responde debe contestarla para poder enviar el instrumento.' : 'Si no la marcas, quien responde puede dejarla en blanco.'}</span>
-            </label>
-          </fieldset>
+          <div className="columnas de-pregunta">
+            <CampoDeTexto numero="01" etiqueta="Enunciado" name="enunciado" defaultValue={actual?.enunciado} maxLength={2000} />
+            {tipo === 'OpcionMultiple' && <Opciones {...{ opciones, setOpciones }} />}
+            {tipo === 'PorRangos' && <Rangos {...{ rangos, setRangos }} />}
+            {tipo === 'Abierta' && (
+              <div className="campo">
+                <p className="seccion"><span className="numero" aria-hidden="true">02</span> Respuesta abierta</p>
+                <p className="respuesta alta">Aquí escribirá su respuesta quien conteste. <span>0 / 250 caracteres</span></p>
+                <p className="ayuda">Quien responde puede escribir hasta 250 caracteres. Este límite es el mismo para todas las preguntas abiertas.</p>
+              </div>
+            )}
+            <fieldset className="campo">
+              <legend><span className="numero" aria-hidden="true">03</span> Respuesta</legend>
+              <label className="casilla grande">
+                <input type="checkbox" checked={obligatoria} onChange={(e) => setObligatoria(e.target.checked)} />
+                <span><strong>Obligatoria</strong>{obligatoria ? 'Quien responde debe contestarla para poder enviar el instrumento.' : 'Si no la marcas, quien responde puede dejarla en blanco.'}</span>
+              </label>
+            </fieldset>
+          </div>
         </Formulario>
       </div>
     </>
