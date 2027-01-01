@@ -147,12 +147,12 @@ Las reglas vigentes `[TT1]` están **íntegras** en `docs/reglas-de-negocio.md` 
 
 ### 6.1 Reglas nuevas `[PROPUESTA]`
 
-- **RN-33:** el instrumento debe tener constructo, población objetivo y uso previsto para enviarse a revisión. `[DECIDIR]` si es obligatorio o solo recomendado.
+- **RN-33:** el instrumento debe tener constructo, población objetivo y uso previsto para enviarse a revisión. **Decidido (01/01/2027):** solo se recomienda; el sistema advierte y no bloquea.
 - **RN-34:** al abrir una ronda se guarda una instantánea inmutable del contenido. Es la versión que ven los revisores.
 - **RN-35:** cada revisor evalúa cada pregunta con los cuatro criterios (1 a 4) antes de emitir su decisión. `[DECIDIR]`
 - **RN-36:** las evaluaciones por criterio son **evidencia, no voto**: la regla de aprobación (RN-15 a RN-18) no cambia.
 - **RN-37:** antes de reenviar a revisión, el dueño responde los comentarios de la ronda anterior. `[DECIDIR]` si solo advierte o bloquea (recomendado: solo advierte).
-- **RN-38:** el registro de eventos y las instantáneas no se editan ni se borran. Descartar un instrumento (RN-11) no borra su registro. `[DECIDIR]` qué se conserva exactamente.
+- **RN-38:** el registro de eventos y las instantáneas no se editan ni se borran. Descartar un instrumento (RN-11) no borra su registro. **Decidido (01/01/2027):** al descartar se borran el instrumento y sus preguntas; se conservan sus eventos (con el título) y, si hubo rondas, sus instantáneas.
 - **RN-39:** no se bloquea el envío a revisión por indicadores sin preguntas ni preguntas sin indicador: solo se advierte. `[DECIDIR]`
 
 ## 7. Funcionalidades nuevas
@@ -283,17 +283,17 @@ Interfaz: los mockups (IU01–IU21) con la identidad visual de TT1 están en `do
 | 2 | ¿«Aprobado» pasa a llamarse «Apto para uso definido»? | Pendiente con el director |
 | 3 | Fase 2 (matriz de operacionalización): ¿entra? | Versión ligera de F2 |
 | 4 | Fases 5 y 6: ¿hasta dónde? | Fuera, salvo decisión del director |
-| 5 | RN-33, RN-35, RN-37 y RN-39 (obligatoriedad frente a advertencia) | Advertir en vez de bloquear, salvo RN-35 |
+| 5 | RN-33, RN-35, RN-37 y RN-39 (obligatoriedad frente a advertencia) | Advertir en vez de bloquear, salvo RN-35. **RN-33 decidida (01/01/2027):** advertir |
 | 6 | ¿Los revisores ven las evaluaciones de otros? | Evaluación ciega durante la ronda |
 | 7 | Tensión: aprobación por porcentaje (RN-15) frente a «no forzar consenso» del prototipo | Conservar el umbral y registrar los desacuerdos |
 | 8 | Identidad de los revisores en la ficha técnica | Pendiente |
-| 9 | Qué se conserva al descartar un instrumento (RN-11 y RN-38) | Pendiente |
+| 9 | Qué se conserva al descartar un instrumento (RN-11 y RN-38) | **Decidido (01/01/2027):** los eventos y las instantáneas de ronda |
 | 10 | ¿Likert con opción múltiple de valores numéricos o tipo nuevo? | Opción múltiple (sin tipo nuevo) |
 | 11 | Algoritmo de hash de contraseñas | **Decidido (30/12/2026):** argon2id |
 | 12 | Nombre de la plataforma | Pendiente |
 | 13 | Trazabilidad entre servicios: `Evento` está solo en instrumentos, pero detener, reactivar, cerrar y exportar CSV ocurren en respuestas | Una tabla de eventos en cada servicio; la PWA une ambas líneas de tiempo |
 | 14 | Revisores en Borrador: RN-12 permite designarlos, pero en la Fig. 21 la designación exige una ronda | Pendiente |
-| 15 | Instrucciones: RF-07 las pide, pero faltan en la Fig. 21 y en IU08 | Agregar el campo |
+| 15 | Instrucciones: RF-07 las pide, pero faltan en la Fig. 21 y en IU08 | **Decidido (01/01/2027):** campo opcional; lo lee el participante antes de contestar |
 | 16 | Institución: opcional en RF-01, obligatoria según la bitácora de IU01 | **Decidido (30/12/2026):** opcional |
 | 17 | RNF-03 (15 min) con Render dormido | Evaluar los plazos en cada solicitud |
 
@@ -312,6 +312,9 @@ Aclárralas con el usuario antes de implementar lo que las toque:
 9. **Criterios de evaluación por reactivo:** el mensaje del director (fase 4) lista cinco: relevancia, claridad, congruencia, representatividad y suficiencia. Su prototipo usa cuatro: relevancia, claridad, congruencia y adecuación a la población. Este documento usa los cuatro del prototipo (F3); confirma con el usuario.
 10. **RNF-02:** resuelto. Se usa 85 %, como dice el documento entregado.
 11. **Cronograma de TT2:** el protocolo y la versión de TT1 no coinciden en la duración; confirma las fechas con el usuario.
+
+12. **Orden de los rangos:** IU11 dibuja un asa para reordenarlos, pero la Fig. 21 no guarda su posición. Se ordenan solos, de menor a mayor.
+13. **«Confirmar cambios» (HU13):** la historia pide un botón para aplicar todos los cambios, pero IU09 no lo tiene y la API (Tabla 60) los aplica uno por uno. Se siguió a IU09 y a la API: cada acción se guarda al momento.
 
 ## 14. Convenciones de trabajo para Claude Code
 
